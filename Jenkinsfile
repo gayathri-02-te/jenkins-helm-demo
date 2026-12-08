@@ -1,34 +1,34 @@
 pipeline {
     agent any
 
+    environment {
+        KUBECONFIG = '/var/jenkins_home/k3s.yaml'
+    }
+
     stages {
 
-        stage('Check Kubernetes') {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Verify Cluster') {
             steps {
                 sh 'kubectl get nodes'
             }
         }
 
-        stage('Check Helm') {
+        stage('Deploy') {
             steps {
-                sh 'helm version'
-            }
-        }
-
-        stage('Deploy Application') {
-            steps {
-                sh '''
-                helm upgrade --install nginx ./nginx-chart
-                '''
+                sh 'helm upgrade --install nginx ./nginx-chart'
             }
         }
 
         stage('Verify Deployment') {
             steps {
-                sh '''
-                kubectl get pods
-                kubectl get svc
-                '''
+                sh 'kubectl get pods'
+                sh 'helm list'
             }
         }
     }
